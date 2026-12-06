@@ -2,13 +2,26 @@ import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { CallToolRequestSchema, CallToolRequest, ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
 
 import { type OpenAITool, toolsForBeat, formattedDate } from "mulmocast-vision";
+import { readFileSync } from "fs";
 import os from "os";
 import path from "path";
 
 import { MulmoScriotGenerator } from "./mulmo_script_generator";
 import { generatorTools } from "./tools";
+import { packageVersionFrom } from "./package_version";
 
 export const SERVER_NAME = "mulmoscript-mcp";
+
+// lib/ when built and src/ under ts-node: both sit one level below the package root.
+const PACKAGE_JSON_PATH = path.join(__dirname, "..", "package.json");
+
+const readServerVersion = (): string => {
+  try {
+    return packageVersionFrom(JSON.parse(readFileSync(PACKAGE_JSON_PATH, "utf8")), PACKAGE_JSON_PATH);
+  } catch (error) {
+    throw new Error(`cannot read the server version from ${PACKAGE_JSON_PATH}`, { cause: error });
+  }
+};
 
 export const openAIToolsToAnthropicTools = (tools: OpenAITool[]) => {
   return {
@@ -26,7 +39,7 @@ export const getServer = () => {
   const server = new Server(
     {
       name: SERVER_NAME,
-      version: "0.2.0",
+      version: readServerVersion(),
     },
     {
       capabilities: {
