@@ -23,8 +23,6 @@ const readServerVersion = (): string => {
   }
 };
 
-export const SERVER_VERSION = readServerVersion();
-
 export const openAIToolsToAnthropicTools = (tools: OpenAITool[]) => {
   return {
     tools: tools.map((tool) => {
@@ -41,7 +39,7 @@ export const getServer = () => {
   const server = new Server(
     {
       name: SERVER_NAME,
-      version: SERVER_VERSION,
+      version: readServerVersion(),
     },
     {
       capabilities: {

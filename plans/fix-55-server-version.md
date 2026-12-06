@@ -10,9 +10,10 @@ release. #54 added a test that catches drift, but the literal still had to be ed
 - `packageVersionFrom(json, source)` (`src/package_version.ts`, pure): the `version` of a parsed
   package.json, or an error naming `source` when the input is not an object or the version is not a
   non-empty string.
-- `src/server.ts` reads `../package.json` relative to `__dirname` once at load (`lib/` when built,
-  `src/` under ts-node — both one level below the root) and passes the result as the server's
-  version. A read or parse failure is rethrown naming the path, with the original as `cause`.
+- `getServer()` reads `../package.json` relative to `__dirname` (`lib/` when built, `src/` under
+  ts-node — both one level below the root) and passes the result as the server's version. A read or
+  parse failure is rethrown naming the path, with the original as `cause`. Reading it in
+  `getServer()` rather than at module load lets the failure reach `main()`'s handler.
 - `tsconfig.json` adds `es2022.error` to `lib` for `Error`'s `cause` option, which the lint rule
   `preserve-caught-error` asks for; the target stays es2021.
 
