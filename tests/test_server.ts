@@ -8,11 +8,14 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 
 import { SERVER_NAME, getServer } from "../src/server";
 
-const packageName = (): string => {
+const packageField = (field: "name" | "version"): string => {
   const pkg: unknown = JSON.parse(readFileSync(path.join(__dirname, "..", "package.json"), "utf8"));
-  assert.ok(typeof pkg === "object" && pkg !== null && "name" in pkg && typeof pkg.name === "string");
-  return pkg.name;
+  assert.ok(typeof pkg === "object" && pkg !== null);
+  const value: unknown = Object.entries(pkg).find(([key]) => key === field)?.[1];
+  assert.ok(typeof value === "string");
+  return value;
 };
+const packageName = (): string => packageField("name");
 
 const connectedClient = async (): Promise<Client> => {
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
@@ -29,6 +32,12 @@ test("the server names itself after this package", () => {
 test("a client is told that name when it connects", async () => {
   const client = await connectedClient();
   assert.strictEqual(client.getServerVersion()?.name, packageName());
+  await client.close();
+});
+
+test("a client is told this package's version when it connects", async () => {
+  const client = await connectedClient();
+  assert.strictEqual(client.getServerVersion()?.version, packageField("version"));
   await client.close();
 });
 
