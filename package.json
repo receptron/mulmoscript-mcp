@@ -29,7 +29,7 @@
   "license": "MIT",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "mulmocast-vision": "^1.0.12"
+    "mulmocast-vision": "^2.0.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
