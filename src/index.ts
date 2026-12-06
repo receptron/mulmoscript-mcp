@@ -1,98 +1,17 @@
 #!/usr/bin/env node
 
-import { Server } from "@modelcontextprotocol/sdk/server/index.js";
-import { CallToolRequestSchema, CallToolRequest, ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 
-import { type OpenAITool, toolsForBeat, formattedDate } from "mulmocast-vision";
-import os from "os";
-import path from "path";
+import { SERVER_NAME, getServer } from "./server";
 
-import { MulmoScriotGenerator } from "./mulmo_script_generator";
-import { generatorTools } from "./tools";
-
-export const openAIToolsToAnthropicTools = (tools: OpenAITool[]) => {
-  return {
-    tools: tools.map((tool) => {
-      const { name, description, parameters } = tool.function;
-      return { name, description, inputSchema: parameters };
-    }),
-  };
-};
-
-export const getServer = () => {
-  const outputDir = path.join(os.homedir(), "Documents", "mulmocast-script", formattedDate());
-  const generator = new MulmoScriotGenerator({ outputDir });
-
-  const server = new Server(
-    {
-      name: "mcp-web-crawler",
-      version: "0.1.0",
-    },
-    {
-      capabilities: {
-        tools: {},
-      },
-    },
-  );
-
-  // List available tools
-  server.setRequestHandler(ListToolsRequestSchema, async () => {
-    return openAIToolsToAnthropicTools([...generatorTools, ...toolsForBeat]);
-  });
-
-  // Handle tool calls
-  server.setRequestHandler(CallToolRequestSchema, async (request: CallToolRequest) => {
-    const { name, arguments: args } = request.params;
-    try {
-      console.error(name, JSON.stringify(args));
-      // MulmoScriotGenerator
-      if (name in generator && args) {
-        const key = name as keyof typeof generator;
-        const method = generator[key];
-        if (typeof method === "function") {
-          const ret = await method(args as any);
-          return {
-            content: [
-              {
-                type: "text",
-                text: ret?.text,
-              },
-            ],
-          };
-        }
-      }
-      // mulmo vision
-      await generator.callNamedFunction(name, args as any);
-      return {
-        content: [
-          {
-            type: "text",
-            text: `${name} created successfully`,
-          },
-        ],
-      };
-    } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : String(error);
-      return {
-        content: [
-          {
-            type: "text",
-            text: `Error: ${errorMessage}`,
-          },
-        ],
-        isError: true,
-      };
-    }
-  });
-  return server;
-};
+// Kept on the package entry point, which exported them before the server moved to its own module.
+export { getServer, openAIToolsToAnthropicTools } from "./server";
 
 async function main() {
   const server = getServer();
   const transport = new StdioServerTransport();
   await server.connect(transport);
-  console.error("mcp-web-crawler MCP Server running on stdio");
+  console.error(`${SERVER_NAME} MCP Server running on stdio`);
 }
 
 main().catch((error) => {
