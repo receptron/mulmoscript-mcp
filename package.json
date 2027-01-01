@@ -11,10 +11,10 @@
   ],
   "scripts": {
     "build": "tsc",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json",
     "lint": "eslint src tests",
     "format": "prettier --write '{src,tests,html}/**/*.{ts,html}'",
-    "test": "node --test --require ts-node/register ./tests/test_*.ts",
+    "test": "tsx --test ./tests/test_*.ts",
     "knip": "knip"
   },
   "repository": {
@@ -40,7 +40,7 @@
     "globals": "^17.15.1",
     "knip": "^6.58.0",
     "prettier": "^3.10.3",
-    "ts-node": "^10.9.2",
+    "tsx": "^4.23.18",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.77.0"
   },

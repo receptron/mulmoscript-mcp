@@ -12,7 +12,7 @@ import { packageVersionFrom } from "./package_version";
 
 export const SERVER_NAME = "mulmoscript-mcp";
 
-// lib/ when built and src/ under ts-node: both sit one level below the package root.
+// lib/ when built and src/ under tsx: both sit one level below the package root.
 const PACKAGE_JSON_PATH = path.join(__dirname, "..", "package.json");
 
 const readServerVersion = (): string => {
