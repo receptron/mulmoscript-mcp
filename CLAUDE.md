@@ -12,7 +12,7 @@ MCP (Model Context Protocol) server for MulmoScript generation. Provides MCP too
 yarn build      # Compile TypeScript (tsc)
 yarn lint       # Run ESLint on src/ and tests/
 yarn format     # Format with Prettier
-yarn test       # Run tests (node:test with ts-node)
+yarn test       # Run tests (node:test with tsx)
 ```
 
 ## Architecture
